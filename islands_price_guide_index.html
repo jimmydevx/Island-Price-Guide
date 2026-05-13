@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Roblox Islands Vending Price Guide</title>
+  <style>
+    :root{--bg:#07111f;--panel:#0f1b2d;--panel2:#13223a;--text:#f5f8ff;--muted:#9fb2c9;--line:rgba(255,255,255,.12);--cyan:#55e7ff;--green:#62f2a2;--blue:#7db7ff;--yellow:#ffd76d}
+    *{box-sizing:border-box} body{margin:0;font-family:Inter,Arial,sans-serif;background:radial-gradient(circle at top left,rgba(85,231,255,.18),transparent 34%),radial-gradient(circle at top right,rgba(125,183,255,.14),transparent 30%),var(--bg);color:var(--text)}
+    .wrap{max-width:1280px;margin:auto;padding:28px 18px 60px}.hero{border:1px solid rgba(85,231,255,.24);background:linear-gradient(135deg,rgba(15,27,45,.96),rgba(7,17,31,.92));border-radius:30px;padding:32px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+    .eyebrow{color:var(--cyan);font-size:13px;font-weight:900;letter-spacing:.16em;text-transform:uppercase}h1{margin:8px 0;font-size:clamp(32px,6vw,58px);line-height:1}.sub{color:var(--muted);max-width:820px;line-height:1.6}.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+    button{background:rgba(85,231,255,.12);color:var(--text);border:1px solid rgba(85,231,255,.28);border-radius:14px;padding:11px 14px;font-weight:900;cursor:pointer}button:hover{background:rgba(85,231,255,.22)}
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}.stat,.panel{background:rgba(15,27,45,.88);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 14px 38px rgba(0,0,0,.18)}.stat small{color:var(--muted);display:block;margin-bottom:8px}.stat b{font-size:21px;line-height:1.15;display:block}
+    .controls{display:grid;grid-template-columns:1fr 220px 230px;gap:12px;margin-bottom:14px}input,select{width:100%;background:#081221;color:var(--text);border:1px solid var(--line);border-radius:16px;padding:14px;outline:none;font-size:15px}input:focus,select:focus{border-color:var(--cyan)}
+    .notice{border:1px solid rgba(255,215,109,.26);background:rgba(255,215,109,.09);color:#fff2c2;padding:14px 16px;border-radius:18px;margin-bottom:16px;line-height:1.45}.tableBox{overflow:auto;border:1px solid var(--line);border-radius:24px;background:rgba(15,27,45,.9);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+    table{width:100%;border-collapse:collapse;min-width:980px}th,td{text-align:left;padding:14px;border-bottom:1px solid rgba(255,255,255,.07);white-space:nowrap}th{position:sticky;top:0;background:var(--panel2);color:#c8d7ea;font-size:13px;z-index:2}tr:hover td{background:rgba(85,231,255,.055)}.item{font-weight:900}.cat{display:inline-block;padding:6px 10px;border-radius:999px;background:rgba(85,231,255,.1);color:#a9f2ff;font-size:12px}.buy{color:var(--green);font-weight:900}.sell{color:var(--blue);font-weight:900}.muted{color:var(--muted)}.footer{color:var(--muted);text-align:center;margin-top:24px;font-size:13px}
+    @media(max-width:850px){.stats{grid-template-columns:repeat(2,1fr)}.controls{grid-template-columns:1fr}.hero{padding:22px}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <section class="hero">
+    <div class="eyebrow">Roblox Islands</div>
+    <h1>Vending Machine Price Guide</h1>
+    <p class="sub">Average buy and sell prices from different player shops. Every screenshot price is saved as a sample, then this website calculates averages, lowest buy, highest sell, and sample count.</p>
+    <div class="btns"><button onclick="downloadCSV()">Download CSV</button><button onclick="copyCSV()">Copy CSV</button><button onclick="resetFilters()">Reset Filters</button></div>
+  </section>
+  <section class="stats"><div class="stat"><small>Items tracked</small><b id="statItems">0</b></div><div class="stat"><small>Total samples</small><b id="statSamples">0</b></div><div class="stat"><small>Highest avg sell</small><b id="statHighSell">—</b></div><div class="stat"><small>Highest avg buy</small><b id="statHighBuy">—</b></div></section>
+  <section class="panel">
+    <div class="controls"><input id="search" placeholder="Search item name..." oninput="render()"><select id="category" onchange="render()"></select><select id="sort" onchange="render()"><option value="highestSell">Highest avg sell</option><option value="highestBuy">Highest avg buy</option><option value="bestGap">Biggest buy-sell gap</option><option value="samples">Most samples</option><option value="name">Name A-Z</option></select></div>
+    <div class="notice">Use <b>Lowest Buy</b> when buying from shops and <b>Highest Sell</b> when setting your own vending sell price. Prices are player-market estimates, not official values.</div>
+    <div class="tableBox"><table><thead><tr><th>Item</th><th>Category</th><th>Avg Buy</th><th>Avg Sell</th><th>Lowest Buy</th><th>Highest Sell</th><th>Buy Samples</th><th>Sell Samples</th></tr></thead><tbody id="tbody"></tbody></table></div>
+  </section>
+  <div class="footer">To update: add more rows inside the DATA array near the bottom of this file.</div>
+</div>
+<script>
+// Format: ["Item Name", "Category", [buy price samples], [sell price samples]]
+const DATA = [
+["The Divine Dao","Weapon",[],[1000000000,700000000]],
+["Pesticide Spray","Misc",[800000000],[500000000]],
+["Cletus' Lucky Watering Can","Tool",[690000000],[500000000]],
+["Cutlass","Weapon",[680000000],[400000000]],
+["Cletus' Lucky Sickle","Tool",[650000000],[500000000]],
+["Cletus' Lucky Plow","Tool",[650000000],[500000000]],
+["Formula 86","Misc",[600000000],[400000000]],
+["Antler Dagger","Weapon",[580000000],[450000000,400000000]],
+["Jolly Dagger","Weapon",[550000000],[350000000,400000000]],
+["The Captain's Rapier","Weapon",[550000000],[350000000]],
+["Thomas' Lucky Fishing Rod","Tool",[550000000],[300000000]],
+["Nature's Divine Longbow","Weapon",[530000000,530000000],[250000000,350000000,350000000]],
+["Trout's Fury","Weapon",[480000000],[350000000]],
+["The Reaper's Scythe","Weapon",[450000000],[300000000,250000000]],
+["Christmas Shovel","Tool",[450000000,450000000],[300000000,300000000]],
+["Pumpkin Hammer","Weapon",[450000000,450000000],[250000000,250000000]],
+["Antler Hammer","Weapon",[450000000,380000000],[250000000,250000000]],
+["Antler Shield","Weapon",[450000000,380000000],[250000000,250000000]],
+["Slime Queen's Scepter","Weapon",[430000000,370000000],[200000000,270000000]],
+["Frost Sword","Weapon",[400000000,370000000],[200000000,250000000]],
+["Lightning Scepter","Weapon",[390000000,380000000],[190000000,280000000]],
+["Kong's Axe","Weapon",[395000000,320000000],[210000000,230000000]],
+["Staff of Godzilla","Weapon",[385000000,330000000],[210000000,250000000]],
+["Candy Cane Scepter","Weapon",[380000000],[250000000]],
+["Frost Hammer","Weapon",[370000000],[250000000]],
+["The Reaper's Crossbow","Weapon",[350000000],[300000000,250000000]],
+["Infernal Hammer","Weapon",[],[350000000]],
+["Cursed Grimoire","Weapon",[300000000],[200000000]],
+["Spirit Spellbook","Weapon",[275000000,225000000],[150000000,180000000]],
+["Diamond Great Sword","Weapon",[250000000,220000000],[150000000,170000000]],
+["Diamond War Hammer","Weapon",[250000000,220000000],[150000000,170000000]],
+["Ruby Sword","Weapon",[235000000,220000000],[150000000,180000000]],
+["Void Mattock","Tool",[160000000,130000000],[90000000,100000000]],
+["Diamond Sickle","Tool",[160000000,70000000],[80000000,50000000]],
+["The Dragonslayer","Weapon",[150000000,120000000],[80000000,90000000]],
+["Opal Axe","Tool",[125000000,110000000],[80000000,80000000]],
+["Opal Pickaxe","Tool",[125000000,110000000],[80000000,80000000]],
+["Noxious Stinger","Weapon",[120000000],[90000000]],
+["Diamond Pickaxe","Tool",[115000000,90000000,99000000],[60000000,70000000,70000000]],
+["Diamond Axe","Tool",[115000000,90000000],[60000000,70000000]],
+["Frog Topiary Pot","Furniture",[100000000],[30000000]],
+["Pink Sticky Gear","Gear",[95000000],[70000000,70000000]],
+["Serpent's Bane","Weapon",[95000000,100000000],[50000000,70000000]],
+["Serpent's Hook","Weapon",[95000000,89000000],[50000000,65000000]],
+["Gilded Steel Hammer","Tool",[65000000],[45000000]],
+["Rageblade","Weapon",[70000000,60000000],[35000000,45000000]],
+["Ruby Staff","Weapon",[55000000,55000000],[25000000,35000000]],
+["Buffalkor Crystal","Resource",[35000000],[25000000]],
+["Obsidian Greatsword","Weapon",[30000000,20000000],[15000000,15000000]],
+["Gilded Steel Pickaxe","Tool",[30000000],[15000000]],
+["Gilded Steel Axe","Tool",[30000000],[15000000]],
+["Golden Shortbow","Weapon",[28000000],[19000000]],
+["Christmas Present","Event",[25000000],[10000000]],
+["Petroleum Fuel","Fuel",[20000000],[10000000]],
+["Pearl Block","Block",[15000000],[5000000]],
+["Opal Block","Block",[15000000],[5000000]],
+["Mansion Bed","Furniture",[8000000],[4000000]],
+["Large Diamond Chest","Furniture",[12000000],[8000000]],
+["Treasure Chest","Event",[13000000],[9000000]],
+["Cauldron","Event",[13000000,9000000,4000000],[9000000,7000000,2500000]],
+["Infernal Dragon Egg","Event",[13000000],[9000000]],
+["Dungeon Chest","Event",[13000000],[9000000]],
+["Draven Statue","Furniture",[13000000],[8000000]],
+["Primordial Statue","Furniture",[12000000],[7000000]],
+["Lunar 2023 Rabbit Statue","Furniture",[12000000],[7000000]],
+["Primordial Plushie","Plushie",[12000000],[7000000]],
+["Wraith Boss Plushie","Plushie",[14000000],[10000000]],
+["Mansion Desk","Furniture",[10000000,10000000],[3000000,3000000]],
+["Frog Fountain","Furniture",[10000000],[3000000]],
+["Obby Leaderboard","Obby",[10000000],[3000000]],
+["Oil Deposit","Deposit",[8000000],[3000000]],
+["Gold Deposit","Deposit",[8000000],[5000000]],
+["Copper Deposit","Deposit",[8000000],[4000000]],
+["Wizard Portal","Portal",[8000000],[3000000]],
+["Desert Portal","Portal",[8000000],[3000000]],
+["Diamond Mines Portal","Portal",[8000000],[3000000]],
+["Void Mattock Hilt","Part",[8000000,5000000],[3500000,3000000]],
+["Spirit Seeds","Seed",[6000000],[3000000]],
+["Spirit Sapling","Sapling",[5000000,6000000],[3000000,4000000]],
+["Portal Crystal","Block",[6000000],[3000000]],
+["Buffalkor Portal","Portal",[6000000],[3000000]],
+["Slime Scepter Block","Block",[6000000],[4000000]],
+["Opal Sword Hilt","Part",[6000000,3500000],[2500000,2000000]],
+["Opal Axe Hilt","Part",[6000000,3500000],[2500000,2000000]],
+["Opal Pickaxe Hilt","Part",[6000000,3500000],[2500000,2000000]],
+["Obsidian Hilt","Part",[6000000],[3000000,2000000]],
+["Pearl","Resource",[5000000],[3000000]],
+["Pineapple Seeds","Seed",[4000000],[2500000]],
+["Crystallized Aquamarine","Resource",[4000000],[2500000]],
+["Crystallized Gold","Resource",[4000000],[2500000]],
+["Infernal Flame","Block",[4000000],[2000000]],
+["Palm Tree Sapling","Sapling",[3800000],[1000000,2000000]],
+["Cherry Blossom Sapling","Sapling",[3000000,4000000],[1000000,2500000]],
+["Pumpkin Seeds","Seed",[650000,700000],[300000,500000]],
+["Blackberry Seeds","Seed",[750000],[650000]],
+["Blueberry Seeds","Seed",[800000],[700000]],
+["Green Sticky Gear","Gear",[950000],[750000]],
+["Blue Sticky Gear","Gear",[2200000],[1600000]],
+["Slime King Token","Token",[],[10000]],
+["Slime Queen Token","Token",[],[200000]],
+["Underworld Token","Token",[],[10000]],
+["Buffalkor Token","Token",[],[10000]],
+["Tier 2 Vending Machine","Machine",[8500000],[6000000]]
+];
+
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null,min=a=>a.length?Math.min(...a):null,max=a=>a.length?Math.max(...a):null;
+function money(n){if(n==null||Number.isNaN(n))return"—";if(n>=1e9)return"$"+(n/1e9).toFixed(n%1e9===0?0:2)+"B";if(n>=1e6)return"$"+(n/1e6).toFixed(n%1e6===0?0:2)+"M";if(n>=1e3)return"$"+(n/1e3).toFixed(n%1e3===0?0:1)+"K";return"$"+Math.round(n).toLocaleString()}
+function fullMoney(n){return n==null?"—":"$"+Math.round(n).toLocaleString()}
+function rows(){return DATA.map(([item,category,buy,sell])=>{let avgBuy=avg(buy),avgSell=avg(sell);return{item,category,buy,sell,avgBuy,avgSell,lowBuy:min(buy),highSell:max(sell),buySamples:buy.length,sellSamples:sell.length,samples:buy.length+sell.length,gap:avgBuy&&avgSell?avgBuy-avgSell:null}})}
+function setup(){document.getElementById("category").innerHTML=["All",...new Set(DATA.map(x=>x[1]).sort())].map(c=>`<option value="${c}">${c}</option>`).join("");render()}
+function render(){let q=document.getElementById("search").value.toLowerCase(),cat=document.getElementById("category").value,sort=document.getElementById("sort").value;let list=rows().filter(r=>(cat==="All"||r.category===cat)&&r.item.toLowerCase().includes(q));let sorters={highestSell:(a,b)=>(b.avgSell??-1)-(a.avgSell??-1),highestBuy:(a,b)=>(b.avgBuy??-1)-(a.avgBuy??-1),bestGap:(a,b)=>(b.gap??-1)-(a.gap??-1),samples:(a,b)=>b.samples-a.samples,name:(a,b)=>a.item.localeCompare(b.item)};list.sort(sorters[sort]);document.getElementById("tbody").innerHTML=list.map(r=>`<tr><td class="item">${r.item}</td><td><span class="cat">${r.category}</span></td><td class="buy" title="${fullMoney(r.avgBuy)}">${money(r.avgBuy)}</td><td class="sell" title="${fullMoney(r.avgSell)}">${money(r.avgSell)}</td><td class="muted" title="${fullMoney(r.lowBuy)}">${money(r.lowBuy)}</td><td class="muted" title="${fullMoney(r.highSell)}">${money(r.highSell)}</td><td class="muted">${r.buySamples}</td><td class="muted">${r.sellSamples}</td></tr>`).join("");let all=rows(),hs=[...all].sort((a,b)=>(b.avgSell??0)-(a.avgSell??0))[0],hb=[...all].sort((a,b)=>(b.avgBuy??0)-(a.avgBuy??0))[0];document.getElementById("statItems").textContent=all.length;document.getElementById("statSamples").textContent=all.reduce((s,r)=>s+r.samples,0);document.getElementById("statHighSell").textContent=hs.item+" "+money(hs.avgSell);document.getElementById("statHighBuy").textContent=hb.item+" "+money(hb.avgBuy)}
+function resetFilters(){document.getElementById("search").value="";document.getElementById("category").value="All";document.getElementById("sort").value="highestSell";render()}
+function toCSV(){let header=["Item","Category","Avg Buy","Avg Sell","Lowest Buy","Highest Sell","Buy Samples","Sell Samples"];let body=rows().map(r=>[r.item,r.category,Math.round(r.avgBuy||0),Math.round(r.avgSell||0),Math.round(r.lowBuy||0),Math.round(r.highSell||0),r.buySamples,r.sellSamples]);return[header,...body].map(row=>row.map(v=>`"${String(v).replaceAll('"','""')}"`).join(",")).join("\n")}
+function downloadCSV(){let blob=new Blob([toCSV()],{type:"text/csv"});let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="roblox-islands-price-guide.csv";a.click()}
+async function copyCSV(){await navigator.clipboard.writeText(toCSV());alert("CSV copied!")}
+setup();
+</script>
+</body>
+</html>
